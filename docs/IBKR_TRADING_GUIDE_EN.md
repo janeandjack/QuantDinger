@@ -74,8 +74,12 @@ Strategy Signal → Pending Order Queue → IBKR Execution → Position Update
 | `add_long` | BUY | Add to existing long position |
 | `close_long` | SELL | Close long position |
 | `reduce_long` | SELL | Reduce long position |
+| `open_short` | SELL | Open a short position |
+| `add_short` | SELL | Add to existing short position |
+| `close_short` | BUY | Close short position |
+| `reduce_short` | BUY | Reduce short position |
 
-> **Note**: Short selling is not supported in the current implementation.
+> **Note**: Short selling requires an IBKR account that is eligible to short the symbol, available borrow, and the appropriate paper/live account permissions.
 
 ## API Endpoints
 

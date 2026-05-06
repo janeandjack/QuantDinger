@@ -842,6 +842,11 @@ class TradingExecutor:
             if market_type == 'swap':
                 # 合约市场统一使用 swap（永续），避免 futures/delivery 混淆导致持仓/下单查错市场
                 logger.info(f"Strategy {strategy_id} derivatives trading; normalize market_type to: swap")
+
+            # 获取市场类别（Crypto, USStock, Forex, Futures）
+            # 这决定了使用哪个数据源来获取价格和K线数据
+            market_category = (strategy.get('market_category') or 'Crypto').strip()
+            logger.info(f"Strategy {strategy_id} market_category: {market_category}")
             
             # 根据市场类型限制杠杆
             if market_type == 'spot':
@@ -854,14 +859,11 @@ class TradingExecutor:
             
             # 获取交易方向，现货只能做多
             trade_direction = trading_config.get('trade_direction', 'long')
-            if market_type == 'spot':
-                trade_direction = 'long'  # 现货只能做多
+            exchange_config_for_direction = strategy.get('exchange_config') or {}
+            exchange_id_for_direction = str(exchange_config_for_direction.get('exchange_id') or '').strip().lower()
+            if market_type == 'spot' and not (exchange_id_for_direction == 'ibkr' and market_category == 'USStock'):
+                trade_direction = 'long'  # Crypto spot can only go long in this system.
                 logger.info(f"Strategy {strategy_id} spot trading; force trade_direction=long")
-
-            # 获取市场类别（Crypto, USStock, Forex, Futures）
-            # 这决定了使用哪个数据源来获取价格和K线数据
-            market_category = (strategy.get('market_category') or 'Crypto').strip()
-            logger.info(f"Strategy {strategy_id} market_category: {market_category}")
 
             # 安全获取 initial_capital（横截面分支也需要）
             try:

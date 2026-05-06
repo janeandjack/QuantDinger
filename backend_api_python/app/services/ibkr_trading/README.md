@@ -82,6 +82,15 @@ curl -X POST http://localhost:5000/api/ibkr/order \
   -d '{"symbol": "MSFT", "side": "sell", "quantity": 100, "marketType": "USStock", "orderType": "limit", "price": 400}'
 ```
 
+Strategy short signals are mapped as stock orders:
+
+| Signal | IBKR action |
+|--------|-------------|
+| `open_short` / `add_short` | SELL |
+| `close_short` / `reduce_short` | BUY |
+
+Short selling still depends on IBKR account permissions and symbol borrow availability.
+
 ### Get Positions
 
 ```bash

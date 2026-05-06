@@ -321,22 +321,23 @@ def _place_ibkr_order(
     """
     Place order via IBKR for US stocks.
 
-    Signal mapping for stocks (no short selling in this implementation):
+    Signal mapping for stocks:
     - open_long / add_long -> BUY
     - close_long / reduce_long -> SELL
-    - open_short / close_short -> Not supported (raises error)
+    - open_short / add_short -> SELL
+    - close_short / reduce_short -> BUY
     """
     sig = (signal_type or "").strip().lower()
-
-    # Stock trading: no short selling support in basic implementation
-    if "short" in sig:
-        raise LiveTradingError("IBKR stock trading does not support short signals in this implementation")
 
     # Determine action
     if sig in ("open_long", "add_long"):
         action = "buy"
     elif sig in ("close_long", "reduce_long"):
         action = "sell"
+    elif sig in ("open_short", "add_short"):
+        action = "sell"
+    elif sig in ("close_short", "reduce_short"):
+        action = "buy"
     else:
         raise LiveTradingError(f"Unsupported signal_type for IBKR: {signal_type}")
 
@@ -422,4 +423,3 @@ def _place_mt5_order(
             "raw": result.raw,
         },
     )
-

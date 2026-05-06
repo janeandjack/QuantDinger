@@ -16,6 +16,37 @@
     "tags": ["trend", "moving-average", "beginner"]
   },
   {
+    "key": "us_intraday_ema_rsi",
+    "name": "美股日内 EMA RSI",
+    "name_en": "US Intraday EMA RSI",
+    "description": "面向美股日内交易的多空策略。5 分钟 EMA 趋势确认，RSI 过滤，适合先在 IBKR 纸面账户验证。",
+    "description_en": "Long/short US stock intraday strategy using 5-minute EMA trend confirmation and RSI filtering. Designed for IBKR paper validation first.",
+    "category": "trend",
+    "difficulty": "intermediate",
+    "markets": ["USStock"],
+    "default_params": {
+      "symbol": "AAPL",
+      "fast_len": 12,
+      "slow_len": 36,
+      "rsi_len": 14,
+      "rsi_floor": 52,
+      "exit_rsi": 48,
+      "min_volume_ratio": 0.8,
+      "timeframe": "5m",
+      "market_type": "spot",
+      "trade_direction": "both",
+      "entry_pct": 20,
+      "stop_loss_pct": 1,
+      "take_profit_pct": 2,
+      "trailing_enabled": true,
+      "trailing_stop_pct": 0.8,
+      "trailing_activation_pct": 1.5,
+      "leverage": 1
+    },
+    "example_file": "docs/examples/us_intraday_ema_rsi.py",
+    "tags": ["us-stock", "intraday", "long-short", "EMA", "RSI", "IBKR"]
+  },
+  {
     "key": "rsi_oversold",
     "name": "RSI 超卖反弹",
     "name_en": "RSI Oversold Bounce",

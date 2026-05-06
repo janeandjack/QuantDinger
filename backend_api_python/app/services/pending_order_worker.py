@@ -2094,18 +2094,16 @@ class PendingOrderWorker:
 
         sig = str(signal_type or "").strip().lower()
 
-        # Stocks: no short selling in basic implementation
-        if "short" in sig:
-            self._mark_failed(order_id=order_id, error="ibkr_stock_short_not_supported")
-            _console_print(f"[worker] IBKR order rejected: strategy_id={strategy_id} pending_id={order_id} short not supported")
-            _notify_live_best_effort(status="failed", error="ibkr_stock_short_not_supported")
-            return
-
-        # Map signal to action (include stop/tp/trailing aliases)
+        # Map signal to action (include stop/tp/trailing aliases).
+        # For IBKR US stocks, a short entry is a SELL order and a short exit is a BUY order.
         if sig in ("open_long", "add_long"):
             action = "buy"
         elif sig in ("close_long", "reduce_long", "close_long_stop", "close_long_profit", "close_long_trailing"):
             action = "sell"
+        elif sig in ("open_short", "add_short"):
+            action = "sell"
+        elif sig in ("close_short", "reduce_short", "close_short_stop", "close_short_profit", "close_short_trailing"):
+            action = "buy"
         else:
             self._mark_failed(order_id=order_id, error=f"ibkr_unsupported_signal:{signal_type}")
             _console_print(f"[worker] IBKR order rejected: strategy_id={strategy_id} pending_id={order_id} unsupported signal {signal_type}")
@@ -2434,5 +2432,4 @@ class PendingOrderWorker:
             )
             db.commit()
             cur.close()
-
 
